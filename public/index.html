@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>待辦清單GO!</title>
-<meta name="theme-color" content="#FF6FA3">
+<meta name="theme-color" content="#F5F3EC">
 <link rel="manifest" href="/manifest.json">
 <link rel="icon" href="/icons/icon-192.png">
 <link rel="apple-touch-icon" href="/icons/icon-192.png">
@@ -19,8 +19,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="preload" href="/fonts/lineseed-eb.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/css/style.css?v=20261022">
-<link rel="stylesheet" href="/css/sticker.css?v=20261022d">
+<link rel="stylesheet" href="/css/style.css?v=20261105">
+<link rel="stylesheet" href="/css/theme.css?v=20261105">
 </head>
 <body>
 
@@ -40,6 +40,11 @@
       <a class="logout" href="/cdn-cgi/access/logout">登出</a>
     </div>
   </header>
+
+  <div class="seg scope-seg" id="scopeSeg" role="tablist" aria-label="工作或私事">
+    <button type="button" data-val="work">工作</button>
+    <button type="button" data-val="personal">私事</button>
+  </div>
 
   <div class="stats" id="statsRow">
     <button type="button" class="stat accent" id="statToday" data-stat="today"><span class="n mono">0</span><span class="l">今天到期</span></button>

@@ -5,7 +5,10 @@ var STATUSES = ["todo","doing","done"];
 var PRIORITY_RANK = {high:0, normal:1, low:2};
 
 var projects = [];
+var allTasks = [];
 var tasks = [];
+var SCOPE_KEY = "boardScope";
+var scope = readScope();
 var activeFilter = null;
 var activeStatFilter = null;
 var editingTaskId = null;
@@ -66,8 +69,35 @@ function reduceMotion(){
 async function loadAll(){
   var results = await Promise.all([api.listProjects(), api.listTasks()]);
   projects = results[0];
-  tasks = results[1];
+  allTasks = results[1];
+  applyScope();
   render();
+}
+
+/* ---------- 工作 / 私事 ---------- */
+// 專案有 kind(work/personal);沒分專案的任務算工作。切換後整個畫面(看板、統計、今日任務、排程表)只看同一類。
+function readScope(){
+  try{ return localStorage.getItem(SCOPE_KEY)==="personal" ? "personal" : "work"; }catch(e){ return "work"; }
+}
+function taskKind(t){
+  var p = t.projectId ? projectById(t.projectId) : null;
+  return p && p.kind==="personal" ? "personal" : "work";
+}
+function applyScope(){
+  tasks = allTasks.filter(function(t){ return taskKind(t)===scope; });
+  if(activeFilter){
+    var p = projectById(activeFilter);
+    if(!p || (p.kind||"work")!==scope) activeFilter = null;
+  }
+}
+function setScope(next){
+  scope = next==="personal" ? "personal" : "work";
+  try{ localStorage.setItem(SCOPE_KEY, scope); }catch(e){}
+  applyScope();
+  render();
+}
+function renderScopeSeg(){
+  setSeg("scopeSeg", scope);
 }
 
 function handleError(err){
@@ -264,7 +294,7 @@ function sendTestPush(){
 
 /* ---------- derived data ---------- */
 function visibleProjects(){
-  return projects.filter(function(p){ return !p.archived; });
+  return projects.filter(function(p){ return !p.archived && (p.kind||"work")===scope; });
 }
 function projectById(id){
   for(var i=0;i<projects.length;i++){ if(projects[i].id===id) return projects[i]; }
@@ -298,6 +328,7 @@ function sortTasks(list){
 
 /* ---------- render ---------- */
 function render(){
+  renderScopeSeg();
   renderStats();
   renderChips();
   renderBoard();
@@ -310,9 +341,15 @@ function render(){
 /* ---------- 今日任務 ---------- */
 // 「今日任務」＝截止日是今天或已經過了、且還沒完成的任務。
 // 前幾天沒按完成的不會過了午夜就掉出清單，要她自己按完成／延期／移出才會離開。
+// 「加入」只打釘選標記(todayPin=in),不動她設定的截止日;「移出」打 out。
+function inToday(x){
+  if(x.status==="done") return false;
+  if(x.todayPin==="in") return true;
+  if(x.todayPin==="out") return false;
+  return !!(x.dueDate && x.dueDate<=todayStr());
+}
 function todayTasks(){
-  var t = todayStr();
-  return tasks.filter(function(x){ return x.dueDate && x.dueDate<=t && x.status!=="done"; });
+  return tasks.filter(inToday);
 }
 function renderTodayBadge(){
   $("todayCount").textContent = todayTasks().length;
@@ -341,7 +378,7 @@ function todayRowHtml(t, action){
         '<span class="today-title">'+escapeHtml(t.title)+'</span>'+
         '<span class="today-sub">'+escapeHtml(name)+' · '+statusLabel+
           (t.priority==="high" ? ' · <b class="urgent-text">急</b>' : '')+
-          (t.dueDate && (action==="add" || t.dueDate<todayStr()) ? ' · 原訂 '+t.dueDate.slice(5).replace("-","/") : '')+
+          (t.dueDate && t.dueDate!==todayStr() ? ' · 截止 '+t.dueDate.slice(5).replace("-","/") : '')+
         '</span>'+
       '</div>'+
       '<div class="today-actions">'+actions+'</div>'+
@@ -362,7 +399,7 @@ function renderTodaySheet(){
   var keyword = ($("todaySearch").value || "").trim().toLowerCase();
   var pool = sortTasks(tasks.filter(function(x){
     if(x.status==="done") return false;
-    if(x.dueDate && x.dueDate<=t0) return false;
+    if(inToday(x)) return false;
     if(keyword && x.title.toLowerCase().indexOf(keyword)===-1) return false;
     return true;
   }));
@@ -372,7 +409,7 @@ function renderTodaySheet(){
 
   $("todayList").querySelectorAll("[data-remove-today]").forEach(function(btn){
     btn.addEventListener("click", function(){
-      store.updateTask(btn.getAttribute("data-remove-today"), {dueDate:null}).then(renderTodaySheet);
+      store.updateTask(btn.getAttribute("data-remove-today"), {todayPin:"out"}).then(renderTodaySheet);
     });
   });
   $("todayList").querySelectorAll("[data-done-today]").forEach(function(btn){
@@ -382,14 +419,14 @@ function renderTodaySheet(){
   });
   $("todayList").querySelectorAll("[data-postpone-today]").forEach(function(btn){
     btn.addEventListener("click", function(){
-      store.updateTask(btn.getAttribute("data-postpone-today"), {dueDate:tomorrowStr()}).then(renderTodaySheet);
+      store.updateTask(btn.getAttribute("data-postpone-today"), {dueDate:tomorrowStr(), todayPin:null}).then(renderTodaySheet);
     });
   });
   // 改日期:選好新日期就直接存;選到今天以後的日期,任務會離開今日清單,回到看板上的新日期。
   $("todayList").querySelectorAll("[data-reschedule-today]").forEach(function(input){
     input.addEventListener("change", function(){
       if(!input.value) return;
-      store.updateTask(input.getAttribute("data-reschedule-today"), {dueDate:input.value}).then(function(){
+      store.updateTask(input.getAttribute("data-reschedule-today"), {dueDate:input.value, todayPin:null}).then(function(){
         renderTodaySheet();
         toast("已改到 "+input.value.slice(5).replace("-","/"));
       });
@@ -397,7 +434,7 @@ function renderTodaySheet(){
   });
   $("todayPool").querySelectorAll("[data-add-today]").forEach(function(btn){
     btn.addEventListener("click", function(){
-      store.updateTask(btn.getAttribute("data-add-today"), {dueDate:todayStr()}).then(renderTodaySheet);
+      store.updateTask(btn.getAttribute("data-add-today"), {todayPin:"in"}).then(renderTodaySheet);
     });
   });
 }
@@ -728,7 +765,7 @@ function buildWeeklyDraft(ws){
   var win = weeklyWindows(ws), ref = win.ref;
   function dueSoon(t){ return t.status!=="done" && t.dueDate && t.dueDate>=win.nextStart && t.dueDate<=win.nextEnd; }
   var excluded = weeklyExcluded();
-  var pool = tasks.filter(function(t){ return excluded.indexOf(t.projectId||"__none__")===-1; });
+  var pool = allTasks.filter(function(t){ return taskKind(t)==="work" && excluded.indexOf(t.projectId||"__none__")===-1; });
   var used = {}, thisWeek = [], nextWeek = [], nextNames = {};
   function pushNext(name, t){
     if(t){ if(used["n"+t.id]) return; used["n"+t.id] = 1; }
@@ -766,8 +803,8 @@ function buildWeeklyDraft(ws){
 
 function renderWeeklyProjChips(){
   var excluded = weeklyExcluded();
-  var list = visibleProjects().map(function(p){ return {id:p.id, name:p.name, color:p.color}; });
-  if(tasks.some(function(t){ return !t.projectId; })) list.push({id:"__none__", name:"未分類", color:"#8C93A6"});
+  var list = projects.filter(function(p){ return !p.archived && (p.kind||"work")==="work"; }).map(function(p){ return {id:p.id, name:p.name, color:p.color}; });
+  if(allTasks.some(function(t){ return !t.projectId; })) list.push({id:"__none__", name:"未分類", color:"#8C93A6"});
   $("weeklyProjChips").innerHTML = list.map(function(p){
     return '<button type="button" class="chip" data-proj="'+p.id+'" data-off="'+(excluded.indexOf(p.id)>-1?1:0)+'"><span class="dot" style="background:'+p.color+'"></span>'+escapeHtml(p.name)+'</button>';
   }).join("");
@@ -1004,7 +1041,7 @@ function fillProjectSelect(currentId){
   var list = visibleProjects();
   var current = currentId ? projectById(currentId) : null;
   if(current && list.indexOf(current)===-1) list = [current].concat(list);
-  var html = '<option value="">未分類</option>';
+  var html = scope==="work" ? '<option value="">未分類</option>' : '';
   html += list.map(function(p){
     var label = escapeHtml(p.name) + (p.archived ? "（已封存）" : "");
     return '<option value="'+p.id+'">'+label+'</option>';
@@ -1182,11 +1219,15 @@ function bindStaticHandlers(){
 
   $("projClose").addEventListener("click", closeProjectModal);
   $("projOverlay").addEventListener("click", function(e){ if(e.target===$("projOverlay")) closeProjectModal(); });
+  $("scopeSeg").addEventListener("click", function(e){
+    var b = e.target.closest("[data-val]");
+    if(b) setScope(b.getAttribute("data-val"));
+  });
   $("newProjAdd").addEventListener("click", function(){
     var name = $("newProjName").value.trim();
     if(!name) return;
     var color = newProjColor || PALETTE[0];
-    store.addProject({name:name, color:color, archived:false}).then(function(){
+    store.addProject({name:name, color:color, archived:false, kind:scope}).then(function(){
       if(projects.some(function(p){ return p.name===name; })) $("newProjName").value = "";
       renderProjectModal();
     });
@@ -1226,6 +1267,7 @@ function renderProjectModal(){
       '<div class="proj-row" data-archived="'+(p.archived?1:0)+'">'+
         '<input type="text" value="'+escapeHtml(p.name)+'" data-rename="'+p.id+'" aria-label="專案名稱">'+
         '<div class="swatches">'+swatches+'</div>'+
+        '<button type="button" class="mini-btn kind-btn" data-kind="'+p.id+'" data-cur="'+(p.kind||"work")+'">'+((p.kind||"work")==="personal"?"私事":"工作")+'</button>'+
         '<button type="button" class="mini-btn" data-archive="'+p.id+'">'+(p.archived?"取消封存":"封存")+'</button>'+
         '<button type="button" class="mini-btn" data-delproj="'+p.id+'" style="color:var(--danger);">刪除</button>'+
       '</div>'
@@ -1243,6 +1285,12 @@ function renderProjectModal(){
       store.updateProject(sw.getAttribute("data-pid"), {color:sw.getAttribute("data-color")}).then(renderProjectModal);
     });
     sw.addEventListener("keydown", swatchKeydown);
+  });
+  wrap.querySelectorAll("[data-kind]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var next = btn.getAttribute("data-cur")==="personal" ? "work" : "personal";
+      store.updateProject(btn.getAttribute("data-kind"), {kind:next}).then(renderProjectModal);
+    });
   });
   wrap.querySelectorAll("[data-archive]").forEach(function(btn){
     btn.addEventListener("click", function(){
