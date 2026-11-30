@@ -1106,13 +1106,13 @@ function openTaskSheet(id){
 }
 function closeTaskSheet(){ $("taskOverlay").hidden = true; }
 
+// 手機上一次只顯示一欄(用上方分頁切換),畫面不會左右滑動
 function scrollToColumn(status){
-  var idx = STATUSES.indexOf(status);
-  if(idx<0) return;
-  var col = $("board").children[idx];
-  if(!col) return;
-  var behavior = reduceMotion() ? "auto" : "smooth";
-  col.scrollIntoView({behavior:behavior, inline:"start", block:"nearest"});
+  if(STATUSES.indexOf(status)<0) return;
+  $("board").setAttribute("data-col", status);
+  $("mobileTabs").querySelectorAll("button").forEach(function(b){
+    b.setAttribute("data-current", b.getAttribute("data-status")===status ? "1" : "0");
+  });
 }
 
 function bindStaticHandlers(){
@@ -1131,20 +1131,20 @@ function bindStaticHandlers(){
     render();
     if(activeStatFilter==="doing") scrollToColumn("doing");
   });
-  var boardEl = $("board");
-  var tabBtns = $("mobileTabs").querySelectorAll("button");
-  var scrollTick = false;
-  boardEl.addEventListener("scroll", function(){
-    if(scrollTick) return;
-    scrollTick = true;
+  scrollToColumn("todo");
+  // 新增任務只有一顆按鈕,狀態在表單裡選(預設待辦)
+  $("addTaskBtn").addEventListener("click", function(){ editingStatusPreset = "todo"; openTaskSheet(null); });
+  // 頂列固定在最上面,往下捲後收成精簡版
+  var topbar = $("topbar"), barTick = false;
+  window.addEventListener("scroll", function(){
+    if(barTick) return;
+    barTick = true;
     requestAnimationFrame(function(){
-      var idx = Math.round(boardEl.scrollLeft / Math.max(boardEl.clientWidth,1));
-      idx = Math.max(0, Math.min(STATUSES.length-1, idx));
-      tabBtns.forEach(function(b,i){ b.setAttribute("data-current", i===idx?"1":"0"); });
-      scrollTick = false;
+      barTick = false;
+      var y = window.scrollY;
+      if(y>60) topbar.classList.add("stuck"); else if(y<10) topbar.classList.remove("stuck");
     });
-  });
-  tabBtns[0].setAttribute("data-current","1");
+  }, {passive:true});
 
   $("task-status-seg").addEventListener("click", function(e){
     var b = e.target.closest("button"); if(!b) return;
