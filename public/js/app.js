@@ -1,4 +1,4 @@
-import { api, ApiError } from "./api.js";
+import { api, ApiError } from "./api.js?v=20261130b";
 
 var PALETTE = ["#DE5D83","#3E7FC4","#3F9A5D","#E0A23E","#8B7CC0","#3EA8A0","#C1432E","#8C93A6"];
 var STATUSES = ["todo","doing","done"];
