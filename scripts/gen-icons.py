@@ -21,12 +21,12 @@ FONT_PATH = os.path.join(FONT_CACHE, "Baloo2-ExtraBold.ttf")
 FONT_URL = "https://fonts.gstatic.com/s/baloo2/v23/wXK0E3kTposypRydzVT08TS3JnAmtdiayqpv.ttf"
 
 WORD = "erinsama"
-ACCENT = (222, 93, 131)      # --accent  #DE5D83
+ACCENT = (99, 124, 147)      # theme.css --accent #637C93(莫蘭迪藍)
 CREAM = (251, 246, 245)      # --bg      #FBF6F5
 
 VARIANTS = {
     # 檔名前綴 -> (背景色, 文字色)
-    "pink": (ACCENT, (255, 255, 255)),
+    "pink": (ACCENT, (255, 255, 255)),  # 名稱沿用,現在是莫蘭迪藍
     "cream": (CREAM, ACCENT),
 }
 
@@ -84,6 +84,17 @@ def render(size, bg, fg):
     return img
 
 
+def rounded(img, radius_ratio=0.22):
+    """切圓角、角落透明。給 Android／瀏覽器分頁用;iPhone 會自己切,要用方形版(apple-touch-icon)"""
+    size = img.size[0]
+    scale = 4  # 放大畫遮罩再縮回來,圓角邊緣才不會鋸齒
+    mask = Image.new("L", (size * scale, size * scale), 0)
+    ImageDraw.Draw(mask).rounded_rectangle([0, 0, size * scale - 1, size * scale - 1], radius=int(size * scale * radius_ratio), fill=255)
+    out = img.convert("RGBA")
+    out.putalpha(mask.resize((size, size), Image.LANCZOS))
+    return out
+
+
 def main():
     ensure_font()
     os.makedirs(ICON_DIR, exist_ok=True)
@@ -91,10 +102,15 @@ def main():
     for name, (bg, fg) in VARIANTS.items():
         for size in (192, 512):
             img = render(size, bg, fg)
-            out = (os.path.join(ICON_DIR, f"icon-{size}.png") if name == "pink"
-                   else os.path.join(PREVIEW_DIR, f"{name}-{size}.png"))
-            img.save(out)
+            if name == "pink":
+                out = os.path.join(ICON_DIR, f"icon-{size}.png")
+                rounded(img).save(out)
+            else:
+                out = os.path.join(PREVIEW_DIR, f"{name}-{size}.png")
+                img.save(out)
             print("產生", os.path.relpath(out, ROOT))
+    # iPhone 主畫面:方形不透明,系統自己切圓角(透明角落會被填成黑色)
+    render(180, *VARIANTS["pink"]).save(os.path.join(ICON_DIR, "apple-touch-icon.png"))
 
 
 if __name__ == "__main__":
