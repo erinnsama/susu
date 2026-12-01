@@ -21,13 +21,14 @@ FONT_PATH = os.path.join(FONT_CACHE, "Baloo2-ExtraBold.ttf")
 FONT_URL = "https://fonts.gstatic.com/s/baloo2/v23/wXK0E3kTposypRydzVT08TS3JnAmtdiayqpv.ttf"
 
 WORD = "erinsama"
-ACCENT = (99, 124, 147)      # theme.css --accent #637C93(莫蘭迪藍)
+ACCENT = (56, 94, 148)       # theme.css --accent #385E94(低飽和藍)
+BAR = (222, 188, 124)        # theme.css --lime   #DEBC7C(低飽和黃),底線用對比色
 CREAM = (251, 246, 245)      # --bg      #FBF6F5
 
 VARIANTS = {
     # 檔名前綴 -> (背景色, 文字色)
-    "pink": (ACCENT, (255, 255, 255)),  # 名稱沿用,現在是莫蘭迪藍
-    "cream": (CREAM, ACCENT),
+    "pink": (ACCENT, (255, 255, 255), BAR),  # 名稱沿用,現在是低飽和藍底+黃底線
+    "cream": (CREAM, ACCENT, None),
 }
 
 
@@ -57,7 +58,7 @@ def fit_font(draw, text, target_width):
     return ImageFont.truetype(FONT_PATH, best)
 
 
-def render(size, bg, fg):
+def render(size, bg, fg, bar=None):
     img = Image.new("RGB", (size, size), bg)
     draw = ImageDraw.Draw(img)
 
@@ -79,7 +80,7 @@ def render(size, bg, fg):
     draw.rounded_rectangle(
         [(size - text_w) / 2, bar_y, (size + text_w) / 2, bar_y + bar_h],
         radius=bar_h / 2,
-        fill=fg,
+        fill=bar or fg,
     )
     return img
 
@@ -99,9 +100,9 @@ def main():
     ensure_font()
     os.makedirs(ICON_DIR, exist_ok=True)
     os.makedirs(PREVIEW_DIR, exist_ok=True)
-    for name, (bg, fg) in VARIANTS.items():
+    for name, (bg, fg, bar) in VARIANTS.items():
         for size in (192, 512):
-            img = render(size, bg, fg)
+            img = render(size, bg, fg, bar)
             if name == "pink":
                 out = os.path.join(ICON_DIR, f"icon-{size}.png")
                 rounded(img).save(out)
