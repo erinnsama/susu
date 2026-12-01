@@ -111,6 +111,10 @@ def main():
             print("產生", os.path.relpath(out, ROOT))
     # iPhone 主畫面:方形不透明,系統自己切圓角(透明角落會被填成黑色)
     render(180, *VARIANTS["pink"]).save(os.path.join(ICON_DIR, "apple-touch-icon.png"))
+    # 電腦瀏覽器分頁:小尺寸另外畫才不會糊;favicon.ico 給會直接抓根目錄的瀏覽器
+    rounded(render(256, *VARIANTS["pink"])).resize((32, 32), Image.LANCZOS).save(os.path.join(ICON_DIR, "favicon-32.png"))
+    big = rounded(render(256, *VARIANTS["pink"]))
+    big.save(os.path.join(ROOT, "public", "favicon.ico"), sizes=[(16, 16), (32, 32), (48, 48)])
 
 
 if __name__ == "__main__":
