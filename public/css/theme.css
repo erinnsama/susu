@@ -1,32 +1,34 @@
-/* 主題:跟行銷排程/七測素材列表同一套。淺灰底、白卡、細線框,萊姆標籤+紫色重點。
+/* 主題:版型跟行銷排程/七測素材列表同一套(白卡、細線框),配色用 choco-cream。
    疊在 style.css 之後載入,只覆寫外觀。標題 LINE Seed 最粗(Eb),內文 LINE Seed Regular。
    頂列(今日任務、新增任務、統計)固定在最上面,往下捲收成精簡版;整頁不左右滑、不能縮放。 */
 @font-face{font-family:'LINE Seed TW Eb'; src:url('/fonts/lineseed-eb.woff2') format('woff2'); font-weight:100 900; font-display:swap;}
 @font-face{font-family:'LINE Seed TW Body'; src:url('/fonts/lineseed-rg.woff2') format('woff2'); font-weight:100 900; font-display:swap;}
 
 :root{
-  --bg:#F3F3F1;
+  /* 配色:design/palettes 的 choco-cream(#4E2E1B 黑巧棕 / #FFE8B2 奶油黃 / #E5F8FF 冰川藍) */
+  --bg:#FFF4D9;
   --surface:#FFFFFF;
-  --surface-2:#F3F3F1;
-  --surface-3:#E9E9EC;
-  --border:#D6D6DA;
-  --border-soft:#E9E9EC;
-  --border-strong:#C4C4CA;
-  --text:#141414;
-  --text-muted:#5F5F66;
-  --text-faint:#8A8A92;
-  --accent:#385E94;
-  --accent-strong:#2D4B76;
-  --accent-soft:#E2E9F2;
-  --on-accent:#FFFFFF;
-  --lime:#DEBC7C;
-  --lime-soft:#F6EEDD;
-  --status-todo:#8A8A92;
-  --status-doing:#385E94;
-  --status-done:#2E7A52;
-  --ok-soft:#E1F2E8;
-  --danger:#C8361F;
-  --danger-soft:#FCE6E1;
+  --surface-2:#E5F8FF;
+  --surface-3:#EFE6D6;
+  --border:#EADCC4;
+  --border-soft:#F2E9D8;
+  --border-strong:#D6C3A3;
+  --text:#2E1C11;
+  --text-muted:#6E5646;
+  --text-faint:#9C8574;
+  --accent:#4E2E1B;
+  --accent-strong:#3A2113;
+  --accent-soft:#F1E6D8;
+  --on-accent:#FFE8B2;
+  --lime:#FFE8B2;
+  --lime-soft:#FFF4D9;
+  --ice:#E5F8FF;
+  --status-todo:#B5A291;
+  --status-doing:#6FAFCB;
+  --status-done:#5E8C5A;
+  --ok-soft:#E4EFDF;
+  --danger:#B23A24;
+  --danger-soft:#FBE4DD;
   --shadow:none;
   --radius-lg:8px;
   --radius-md:6px;
@@ -70,6 +72,10 @@ body *{font-weight:400;}
 .scope-seg{display:inline-flex; align-self:flex-start; gap:2px; padding:3px; background:var(--bg); border:1px solid var(--border); border-radius:4px;}
 .scope-seg button{flex:none; min-width:72px; padding:4px 14px; border:none; border-radius:3px; background:transparent; color:var(--text-muted); font-size:13px;}
 .scope-seg button[data-on="1"]{background:var(--accent); color:var(--on-accent);}
+
+/* 分頁列、切換鈕的底用冰川藍 */
+.tabs, .scope-seg{background:var(--ice); border-color:#CBE6F2;}
+.col-head .badge{background:var(--ice);}
 
 /* 統計 */
 .stats{gap:8px;}

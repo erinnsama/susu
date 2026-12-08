@@ -21,13 +21,14 @@ FONT_PATH = os.path.join(FONT_CACHE, "Baloo2-ExtraBold.ttf")
 FONT_URL = "https://fonts.gstatic.com/s/baloo2/v23/wXK0E3kTposypRydzVT08TS3JnAmtdiayqpv.ttf"
 
 WORD = "erinsama"
-ACCENT = (56, 94, 148)       # theme.css --accent #385E94(低飽和藍)
-BAR = (222, 188, 124)        # theme.css --lime   #DEBC7C(低飽和黃),底線用對比色
+ACCENT = (78, 46, 27)        # theme.css --accent #4E2E1B(黑巧棕)
+BAR = (229, 248, 255)        # #E5F8FF(冰川藍),底線
+FG = (255, 232, 178)         # #FFE8B2(奶油黃),文字
 CREAM = (251, 246, 245)      # --bg      #FBF6F5
 
 VARIANTS = {
     # 檔名前綴 -> (背景色, 文字色)
-    "pink": (ACCENT, (255, 255, 255), BAR),  # 名稱沿用,現在是低飽和藍底+黃底線
+    "pink": (ACCENT, FG, BAR),  # 名稱沿用,現在是 choco-cream:黑巧棕底+奶油黃字+冰川藍底線
     "cream": (CREAM, ACCENT, None),
 }
 
