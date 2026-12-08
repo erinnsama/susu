@@ -376,9 +376,12 @@ function todayRowHtml(t, action){
       '<span class="dot" style="background:'+color+'"></span>'+
       '<div class="today-meta">'+
         '<span class="today-title">'+escapeHtml(t.title)+'</span>'+
-        '<span class="today-sub">'+escapeHtml(name)+' · '+statusLabel+
-          (t.priority==="high" ? ' · <b class="urgent-text">急</b>' : '')+
-          (t.dueDate && t.dueDate!==todayStr() ? ' · 截止 '+t.dueDate.slice(5).replace("-","/") : '')+
+        // 說明改成一格一格的圓角標籤(專案/狀態/急/截止),不用「·」分隔
+        '<span class="today-sub">'+
+          '<span class="tg">'+escapeHtml(name)+'</span>'+
+          '<span class="tg tg-'+t.status+'">'+statusLabel+'</span>'+
+          (t.priority==="high" ? '<span class="tg tg-urgent">急</span>' : '')+
+          (t.dueDate && t.dueDate!==todayStr() ? '<span class="tg tg-due'+(t.dueDate<todayStr() && t.status!=="done" ? ' tg-late' : '')+'">截止 '+t.dueDate.slice(5).replace("-","/")+'</span>' : '')+
         '</span>'+
       '</div>'+
       '<div class="today-actions">'+actions+'</div>'+

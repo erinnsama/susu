@@ -152,7 +152,13 @@ body *{font-weight:400;}
 #task-status-seg button[data-on="1"]{background:var(--lime); color:var(--text); border-color:var(--text);}
 
 .today-row, .detail-item{background:var(--surface); border:1px solid var(--border-soft); border-radius:var(--radius-md); box-shadow:none;}
-.today-sub{color:var(--text-faint);}
+.today-sub{display:flex; flex-wrap:wrap; gap:4px; margin-top:4px; color:var(--text-muted);}
+.tg{display:inline-block; font-size:11px; line-height:1.55; padding:1px 7px; border-radius:5px; background:var(--surface-3); color:var(--text-muted); white-space:nowrap;}
+.tg-doing{background:var(--ice); color:#2F6F8C;}
+.tg-done{background:var(--ok-soft); color:var(--status-done);}
+.tg-urgent{background:var(--danger-soft); color:var(--danger);}
+.tg-due{background:var(--lime); color:var(--text);}
+.tg-due.tg-late{background:var(--danger-soft); color:var(--danger);}
 .today-btn{border:1px solid var(--border); background:var(--surface); color:var(--text-muted); border-radius:var(--radius-sm);}
 .today-btn.done{color:var(--status-done);}
 .today-btn.postpone, .today-btn.add{color:var(--accent);}
