@@ -50,12 +50,15 @@ body *{font-weight:400;}
 .stat .n, .mono{font-family:'IBM Plex Mono',ui-monospace,Consolas,monospace;}
 
 /* ---------- 固定頂列 ---------- */
-/* 白底和底線往左右延伸到全寬(box-shadow + clip-path),內容仍對齊中間欄寬 */
-.topbar{position:sticky; top:0; z-index:20; background:var(--surface);
-  box-shadow:0 0 0 100vmax var(--surface), 0 1px 0 100vmax var(--border); clip-path:inset(0 -100vmax -1px);
+/* 白底和底線往左右延伸到全寬:用一塊左右加寬的 ::before 墊在後面。
+   原本用往四周擴散的白色 box-shadow 再裁掉下方,iPhone Safari 偶爾沒裁到,
+   白色陰影會往下蓋住整個看板(看起來像任務出不來),所以不要再用那個做法。 */
+.topbar{position:sticky; top:0; z-index:20; isolation:isolate;
   margin-top:calc(-1 * (22px + env(safe-area-inset-top,0px)));
   padding:calc(12px + env(safe-area-inset-top,0px)) 0 10px;
   display:flex; flex-direction:column; gap:10px;}
+.topbar::before{content:""; position:absolute; top:0; bottom:0; left:-100vw; right:-100vw; z-index:-1;
+  background:var(--surface); border-bottom:1px solid var(--border); pointer-events:none;}
 .topbar > *{min-width:0;}
 .topbar header{align-items:center;}
 .brand{gap:0;}
